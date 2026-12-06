@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maxjue.github.io/trustfill-pro/sitemap.xml

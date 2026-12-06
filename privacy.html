@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — TrustFill Pro</title>
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <header class="nav"><div class="container nav-inner"><a href="./" class="logo"><span>TrustFill <strong>Pro</strong></span></a><nav class="nav-links"><a href="./">Home</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a></nav></div></header>
+  <main class="container legal-doc">
+    <h1>Privacy Policy</h1>
+    <p><strong>Effective Date:</strong> December 7, 2026</p>
+    <h2>1. Local-First Data Architecture</h2>
+    <p>TrustFill Pro runs questionnaire matching locally inside your browser using deterministic keyword and synonym scoring. Your compliance vault entries, uploaded CSV questionnaires, and detected page fields are never sent to external AI APIs or used to train models.</p>
+    <h2>2. Data Stored Locally</h2>
+    <p>Your custom JSON compliance vault and optional license verification state are stored locally via <code>chrome.storage.local</code> (or browser storage on the web demo). You can edit, export, or delete all stored data at any time.</p>
+    <h2>3. License Validation &amp; Billing</h2>
+    <p>Paid subscriptions and tax/invoice processing are handled by our Merchant of Record, <strong>Creem (creem.io)</strong>. When you activate a Pro or Team license key in the extension, the extension sends only your license key and browser instance identifier to Creem's license validation API (<code>api.creem.io</code>).</p>
+    <h2>4. Chrome Permissions</h2>
+    <ul>
+      <li><code>activeTab</code> &amp; <code>scripting</code>: Strictly used only when you click "Scan &amp; Auto-Fill Active Tab" to read visible form labels and populate matched fields on that current tab.</li>
+      <li><code>storage</code>: Stores your local compliance vault and license status on your device.</li>
+    </ul>
+    <h2>5. Contact</h2>
+    <p>Privacy questions or deletion requests: <a href="mailto:support@maxjue.dev">support@maxjue.dev</a></p>
+  </main>
+</body>
+</html>

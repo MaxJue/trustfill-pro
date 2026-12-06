@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustFill Pro</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge-dot"></span>
+      <div>
+        <h1>TrustFill Pro</h1>
+        <p id="planStatus" class="sub">Free Plan · 5 answers/run</p>
+      </div>
+    </div>
+    <a id="upgradeTopLink" class="pill-cta" href="https://maxjue.github.io/trustfill-pro/#pricing" target="_blank" rel="noreferrer">Pro $29/mo</a>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="fill">Fill Page</button>
+    <button class="tab" data-tab="csv">CSV Batch</button>
+    <button class="tab" data-tab="vault">Vault</button>
+    <button class="tab" data-tab="license">License</button>
+  </nav>
+
+  <main>
+    <section id="tab-fill" class="panel active">
+      <p class="hint">Detects security &amp; procurement questions on the active tab using local vault matching. Nothing leaves your browser.</p>
+      <div class="actions">
+        <button id="scanFillBtn" class="btn primary">Scan &amp; Auto-Fill Active Tab</button>
+      </div>
+      <div id="fillSummary" class="status-box hidden"></div>
+      <ul id="fillResults" class="result-list"></ul>
+    </section>
+
+    <section id="tab-csv" class="panel">
+      <p class="hint">Upload or paste a vendor questionnaire CSV. Free fills up to 5 rows; Pro unlocks unlimited rows + clean CSV export.</p>
+      <input id="csvFileInput" type="file" accept=".csv,text/csv" />
+      <textarea id="csvTextInput" rows="5" placeholder='ID,Question&#10;1,"Is customer data encrypted in transit?"'></textarea>
+      <div class="actions">
+        <button id="runCsvBtn" class="btn primary">Match CSV Rows</button>
+        <button id="downloadCsvBtn" class="btn secondary" disabled>Download Filled CSV</button>
+      </div>
+      <div id="csvSummary" class="status-box hidden"></div>
+    </section>
+
+    <section id="tab-vault" class="panel">
+      <p class="hint">Customize your local compliance knowledge vault (JSON array with <code>question</code>, <code>keywords</code>, <code>answer</code>).</p>
+      <textarea id="vaultJsonInput" rows="9"></textarea>
+      <div class="actions">
+        <button id="saveVaultBtn" class="btn primary">Save Vault</button>
+        <button id="resetVaultBtn" class="btn secondary">Reset 20 Defaults</button>
+      </div>
+      <div id="vaultStatus" class="status-box hidden"></div>
+    </section>
+
+    <section id="tab-license" class="panel">
+      <p class="hint">Enter your Creem license key after checkout to unlock unlimited form fills and CSV rows.</p>
+      <label class="field-label" for="licenseKeyInput">Creem License Key</label>
+      <input id="licenseKeyInput" type="text" placeholder="CREEM-XXXX-XXXX-XXXX" />
+      <div class="actions">
+        <button id="activateLicenseBtn" class="btn primary">Verify &amp; Activate</button>
+        <button id="clearLicenseBtn" class="btn secondary">Deactivate</button>
+      </div>
+      <div id="licenseStatus" class="status-box hidden"></div>
+      <div class="upgrade-card">
+        <strong>Need a Pro Key?</strong>
+        <p>Instant self-serve checkout via Creem · Cancel anytime · 14-day refund policy.</p>
+        <a id="licenseCheckoutLink" class="btn link-btn" href="https://maxjue.github.io/trustfill-pro/#pricing" target="_blank" rel="noreferrer">View Plans &amp; Checkout</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

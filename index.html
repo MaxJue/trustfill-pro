@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustFill Pro — Auto-Fill B2B Security &amp; SOC 2 Questionnaires Locally</title>
+  <meta name="description" content="Complete SOC 2, ISO 27001, GDPR, and enterprise vendor security questionnaires in seconds. 100% local-first Chrome extension &amp; bulk CSV auto-filler." />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="./" class="logo">
+        <img src="extension/icons/icon48.png" alt="TrustFill Pro icon" width="28" height="28" />
+        <span>TrustFill <strong>Pro</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#demo">Live Demo</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#install">Install</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">MV3 Chrome Extension + Local CSV Engine</span>
+          <h1>Finish 100-question SOC 2 &amp; vendor portals in 60 seconds.</h1>
+          <p class="lead">
+            Stop copy-pasting the same TLS, AES-256, MFA, and GDPR answers into every buyer portal and spreadsheet.
+            TrustFill Pro matches questions against your encrypted-in-browser compliance vault with zero external data sharing.
+          </p>
+          <div class="cta-row">
+            <a href="#demo" class="btn primary">Try 10-Question Interactive Demo</a>
+            <a href="https://github.com/MaxJue/trustfill-pro/releases/latest" class="btn secondary" target="_blank" rel="noreferrer">Download Extension v1.0.0 (.zip)</a>
+          </div>
+          <ul class="trust-pills">
+            <li>Minimal Permissions (<code>activeTab</code>, <code>storage</code>, <code>scripting</code>)</li>
+            <li>Zero AI Training on Customer Data</li>
+            <li>Works on Web Forms &amp; RFC-4180 CSVs</li>
+          </ul>
+        </div>
+        <div class="hero-media">
+          <img src="assets/store-banner.png" alt="TrustFill Pro Chrome Extension interface and questionnaire auto-fill preview" />
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive SOC 2 Questionnaire Demo</h2>
+          <p>Paste or edit a vendor CSV below. Free mode fills your first <strong>5 matched rows</strong> immediately; toggle Pro Preview or enter a valid Creem license key to unlock all 10+ rows and download the completed CSV.</p>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-controls">
+            <label class="toggle">
+              <input type="checkbox" id="demoProToggle" />
+              <span>Simulate Pro Unlock (shows full 10-row output; live extension requires Creem key)</span>
+            </label>
+            <div class="demo-actions">
+              <button id="runDemoBtn" class="btn primary">Auto-Fill Sample CSV</button>
+              <button id="downloadDemoBtn" class="btn secondary">Download Result CSV</button>
+            </div>
+          </div>
+
+          <textarea id="demoCsvInput" rows="7" aria-label="Sample Questionnaire CSV"></textarea>
+          <div id="demoStats" class="stats-bar">Ready — click Auto-Fill Sample CSV to benchmark matching.</div>
+
+          <div class="table-wrap">
+            <table id="demoTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Question</th>
+                  <th>Status</th>
+                  <th>Auto-Filled Answer</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Transparent B2B Pricing</h2>
+          <p>Start free with 20 built-in SOC 2 / ISO 27001 / GDPR templates. Upgrade for unlimited questionnaires and bulk CSV workflows.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="card">
+            <h3>Starter Free</h3>
+            <p class="price">$0 <span>/ forever</span></p>
+            <ul>
+              <li>20 editable SOC 2 / GDPR templates</li>
+              <li>Up to <strong>5 auto-filled answers</strong> per form or CSV</li>
+              <li>100% local matching in Chrome</li>
+              <li>JSON Vault import &amp; export</li>
+            </ul>
+            <a href="#install" class="btn secondary full">Install Free</a>
+          </article>
+
+          <article class="card featured">
+            <span class="badge">Most Popular</span>
+            <h3>TrustFill Pro</h3>
+            <p class="price">$29 <span>/ month</span></p>
+            <ul>
+              <li><strong>Unlimited</strong> web form &amp; CSV auto-fills</li>
+              <li>Full downloadable completed CSV export</li>
+              <li>Custom company evidence &amp; confidence thresholds</li>
+              <li>Creem license key activation across browsers</li>
+            </ul>
+            <a id="proCheckoutBtn" href="#checkout-status" class="btn primary full">Buy Pro License ($29/mo)</a>
+            <p id="checkoutNote" class="micro-note">Merchant-of-Record checkout via Creem · 14-day refund guarantee.</p>
+          </article>
+
+          <article class="card">
+            <h3>Security Team</h3>
+            <p class="price">$79 <span>/ month</span></p>
+            <ul>
+              <li>Everything in Pro for up to <strong>5 seats</strong></li>
+              <li>Shared JSON compliance vault schema</li>
+              <li>Priority template updates (HIPAA, AI Act)</li>
+              <li>Invoice / receipt provided by Creem MoR</li>
+            </ul>
+            <a id="teamCheckoutBtn" href="#checkout-status" class="btn secondary full">Get Team Plan ($79/mo)</a>
+          </article>
+        </div>
+
+        <div id="checkout-status" class="callout">
+          <strong>Checkout &amp; License Activation Notice:</strong>
+          Self-serve Creem Checkout links activate immediately upon Merchant-of-Record storefront approval. Meanwhile, you can download and test the full Chrome extension package from
+          <a href="https://github.com/MaxJue/trustfill-pro/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>
+          or contact <a href="mailto:support@maxjue.dev">support@maxjue.dev</a> for early team invoicing.
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Install TrustFill Pro in 30 Seconds</h2>
+          <p>Use the packaged Chrome Web Store build or load the signed release ZIP directly in Chrome Developer Mode.</p>
+        </div>
+        <ol class="steps">
+          <li>Download <code>trustfill-pro-v1.0.0.zip</code> from <a href="https://github.com/MaxJue/trustfill-pro/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a> and unzip it.</li>
+          <li>Open <code>chrome://extensions</code> in Google Chrome and toggle <strong>Developer mode</strong> on.</li>
+          <li>Click <strong>Load unpacked</strong>, select the unzipped folder, and pin <strong>TrustFill Pro</strong>.</li>
+          <li>Open any vendor questionnaire page or the extension's <strong>CSV Batch</strong> tab to auto-fill instantly.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© 2026 TrustFill Pro · Local-First Compliance Tooling</p>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="refund.html">Refund Policy</a>
+        <a href="https://github.com/MaxJue/trustfill-pro" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="site.js"></script>
+</body>
+</html>
