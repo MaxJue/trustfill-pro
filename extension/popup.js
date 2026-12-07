@@ -7,7 +7,7 @@ const STORAGE_KEYS = {
   LICENSE: 'trustfill_license_v1'
 };
 
-const FREE_LIMIT = 5;
+const FREE_LIMIT = 15;
 
 const state = {
   vault: cloneDefaultVault(),

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TrustFill Pro — SOC 2 & Security Questionnaire Auto-Filler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local-first B2B compliance vault and one-click security questionnaire filler for vendor portals and CSV spreadsheets.",
   "icons": {
     "16": "icons/icon16.png",

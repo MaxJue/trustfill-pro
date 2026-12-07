@@ -60,7 +60,7 @@ function renderDemo() {
       item.status === 'filled'
         ? item.answer
         : item.status === 'locked'
-        ? 'Upgrade to TrustFill Pro ($29/mo) to unlock answers 6+.'
+        ? 'Upgrade to TrustFill Pro ($29/mo) to unlock answers 6+ in this demo.'
         : 'No high-confidence vault match found.';
 
     tr.append(tdIdx, tdQ, tdStatus, tdAns);

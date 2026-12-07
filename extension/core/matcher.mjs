@@ -290,11 +290,11 @@ function detectColumnIndex(headers, patterns, fallback = -1) {
 
 /**
  * Fill a security questionnaire CSV using the user's vault.
- * Free mode fills up to `maxFreeRows` matched rows (default 5); Pro unlocks all rows.
+ * Free mode fills up to `maxFreeRows` matched rows (default 15); Pro unlocks all rows.
  */
 export function processCsvQuestionnaire(csvText, vaultEntries = [], options = {}) {
   const isPro = Boolean(options.isPro);
-  const maxFreeRows = options.maxFreeRows ?? 5;
+  const maxFreeRows = options.maxFreeRows ?? 15;
   const minScore = options.minScore ?? 0.24;
 
   const parsed = parseCsv(csvText);
@@ -353,7 +353,7 @@ export function processCsvQuestionnaire(csvText, vaultEntries = [], options = {}
         filledCount += 1;
         results.push({ rowIndex: r, question: questionText, status: 'filled', ...match });
       } else {
-        row[aCol] = '[PRO LOCKED — Upgrade to TrustFill Pro to auto-fill beyond 5 answers]';
+        row[aCol] = '[PRO LOCKED — Upgrade to TrustFill Pro to auto-fill beyond 15 answers]';
         row[confCol] = `${match.confidence} (locked)`;
         lockedCount += 1;
         results.push({ rowIndex: r, question: questionText, status: 'locked', ...match });

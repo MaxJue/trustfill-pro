@@ -1,7 +1,7 @@
 # TrustFill Pro — Creem MoR + Chrome Web Store Launch Checklist
 
 > Live URL: https://trustfill.top/
-> Extension ZIP: `dist/trustfill-pro-v1.0.0.zip`
+> Extension ZIP: `dist/trustfill-pro-v1.0.1.zip`
 
 ## 1. Creem (creem.io) Checkout & Alipay Payout Setup (Human KYC Gate)
 1. Register/log in at https://www.creem.io/ and complete Mainland China Individual ID KYC + Alipay payout binding.
@@ -13,7 +13,7 @@
 
 ## 2. Chrome Web Store Developer Registration ($5 Gate)
 1. Sign in to Chrome Web Store Developer Dashboard (Google 2FA required) and pay the one-time **$5 USD** registration fee.
-2. Upload `dist/trustfill-pro-v1.0.0.zip`.
+2. Upload `dist/trustfill-pro-v1.0.1.zip`.
 3. Store Listing Assets:
    - Banner/Screenshot (`1280x800`): `assets/store-banner.png`
    - Icons (`16/48/128`): `extension/icons/`
