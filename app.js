@@ -1,15 +1,15 @@
-import { DEFAULT_VAULT_TEMPLATES } from './core/vault-templates.mjs';
+import { DEFAULT_VAULT_TEMPLATES } from './core/vault-templates.mjs?v=20261207b';
 import {
   normalizeTabularInput,
   parseCsv,
   stringifyCsv
-} from './core/matcher.mjs';
+} from './core/matcher.mjs?v=20261207b';
 import {
   extractVaultFromRows,
   processWorkbookSheets
-} from './core/workbook.mjs';
-import { synthesizeGroundedAnswer } from './core/ai-byok.mjs';
-import { CREEM_DEFAULT_CONFIG, validateCreemLicense } from './core/license.mjs';
+} from './core/workbook.mjs?v=20261207b';
+import { synthesizeGroundedAnswer } from './core/ai-byok.mjs?v=20261207b';
+import { CREEM_DEFAULT_CONFIG, validateCreemLicense } from './core/license.mjs?v=20261207b';
 
 const STORAGE_VAULT_KEY = 'trustfill_web_vault_v2';
 const STORAGE_LIC_KEY = 'trustfill_web_license_v1';
