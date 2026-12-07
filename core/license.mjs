@@ -5,8 +5,9 @@
 
 export const CREEM_DEFAULT_CONFIG = {
   validateEndpoint: 'https://api.creem.io/v1/licenses/validate',
-  // Set to your live Creem Checkout / Storefront URL once store KYC is approved.
-  checkoutUrl: '',
+  // Live Creem Checkout URLs for Pro ($29/mo) and Team ($79/mo) plans.
+  checkoutUrl: 'https://www.creem.io/product/prod_7LNu9t7v6xAPkJ96n0Gdbi',
+  teamCheckoutUrl: 'https://www.creem.io/product/prod_6Q3kTxxTlKDF25pcnFFE8A',
   productSlug: 'trustfill-pro'
 };
 

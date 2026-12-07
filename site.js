@@ -69,12 +69,20 @@ function renderDemo() {
 }
 
 function wireCheckoutLinks() {
-  const checkoutUrl = CREEM_DEFAULT_CONFIG.checkoutUrl;
-  if (!checkoutUrl) return;
+  const proUrl = CREEM_DEFAULT_CONFIG.checkoutUrl;
+  const teamUrl = CREEM_DEFAULT_CONFIG.teamCheckoutUrl || proUrl;
   const proBtn = document.getElementById('proCheckoutBtn');
   const teamBtn = document.getElementById('teamCheckoutBtn');
-  if (proBtn) proBtn.href = checkoutUrl;
-  if (teamBtn) teamBtn.href = checkoutUrl;
+  if (proBtn && proUrl) {
+    proBtn.href = proUrl;
+    proBtn.target = '_blank';
+    proBtn.rel = 'noopener noreferrer';
+  }
+  if (teamBtn && teamUrl) {
+    teamBtn.href = teamUrl;
+    teamBtn.target = '_blank';
+    teamBtn.rel = 'noopener noreferrer';
+  }
 }
 
 inputEl.value = SAMPLE_CSV;
