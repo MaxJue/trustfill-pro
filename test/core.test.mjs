@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { DEFAULT_VAULT_TEMPLATES } from '../core/vault-templates.mjs';
 import { matchQuestion, normalizeTabularInput, parseCsv, processCsvQuestionnaire } from '../core/matcher.mjs';
+import { extractVaultFromRows, processWorkbookSheets } from '../core/workbook.mjs';
+import { synthesizeGroundedAnswer } from '../core/ai-byok.mjs';
 import { validateCreemLicense } from '../core/license.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test('matches 8 paraphrased enterprise security & compliance questions accurately', () => {
   const cases = [
@@ -126,4 +134,136 @@ test('normalizeTabularInput converts Excel/Sheets pasted TSV into RFC-4180 CSV t
   assert.equal(processed.matchedCount, 2);
   assert.equal(processed.filledCount, 2);
   assert.equal(processed.lockedCount, 0);
+});
+
+test('extractVaultFromRows extracts cited Q&A entries from past questionnaires', () => {
+  const pastRows = [
+    ['Section', 'Vendor Security Question', 'Approved Response'],
+    ['SOC2', 'Do you maintain an external SOC 2 Type II audit report?', 'Yes, audited annually by Big4 CPA firm.'],
+    ['AI', 'Do you train foundation models on customer PII?', '[PRO LOCKED — skip]'],
+    ['Backup', 'What is your RPO and RTO?', 'RPO <= 1 hour, RTO <= 4 hours across multi-AZ RDS.']
+  ];
+  const entries = extractVaultFromRows(pastRows, 'ACME_Q3_2026.xlsx');
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].evidenceHint, 'ACME_Q3_2026.xlsx · Row 2');
+  assert.equal(entries[1].evidenceHint, 'ACME_Q3_2026.xlsx · Row 4');
+  assert.match(entries[0].answer, /Big4 CPA/);
+});
+
+test('processWorkbookSheets round-trips multi-sheet .xlsx via local SheetJS with global 15-row free gate vs Pro unlock', () => {
+  const xlsxCode = fs.readFileSync(path.join(__dirname, '../vendor/xlsx.full.min.js'), 'utf8');
+  const ctx = { window: {}, globalThis: {} };
+  vm.createContext(ctx);
+  vm.runInContext(xlsxCode, ctx);
+  const XLSX = ctx.XLSX || ctx.window.XLSX;
+  assert.ok(XLSX && XLSX.utils, 'Local SheetJS bundle loaded');
+
+  const sheetA = [
+    ['ID', 'Question'],
+    ['1', 'Is customer data encrypted in transit using TLS 1.2+?'],
+    ['2', 'How are databases encrypted at rest with AES-256?'],
+    ['3', 'Do you hold a SOC 2 Type II report?'],
+    ['4', 'Do employees use MFA and SAML SSO?'],
+    ['5', 'How often do third-party firms run penetration tests?'],
+    ['6', 'What is your breach notification SLA?'],
+    ['7', 'Are you GDPR compliant with a DPA?'],
+    ['8', 'What are your RPO and RTO disaster recovery targets?'],
+    ['9', 'Do employees receive background checks and annual training?'],
+    ['10', 'Do you train generative AI models on customer data?']
+  ];
+  const sheetB = [
+    ['ID', 'Question'],
+    ['11', 'How is multi-tenant data isolated?'],
+    ['12', 'How are API keys and secrets stored?'],
+    ['13', 'Do you enforce RBAC and least privilege?'],
+    ['14', 'Are PRs peer-reviewed and scanned in CI/CD?'],
+    ['15', 'Are laptops protected with MDM and EDR?'],
+    ['16', 'How long are SIEM audit logs retained?'],
+    ['17', 'Do you carry cyber liability insurance coverage?'],
+    ['18', 'How is customer data deleted upon termination?']
+  ];
+
+  const srcWb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(srcWb, XLSX.utils.aoa_to_sheet(sheetA), 'Security');
+  XLSX.utils.book_append_sheet(srcWb, XLSX.utils.aoa_to_sheet(sheetB), 'Compliance');
+  const buf = XLSX.write(srcWb, { type: 'buffer', bookType: 'xlsx' });
+
+  const readWb = XLSX.read(buf, { type: 'buffer' });
+  const parsedSheets = readWb.SheetNames.map((name) => ({
+    name,
+    rows: XLSX.utils.sheet_to_json(readWb.Sheets[name], { header: 1, defval: '' })
+  }));
+
+  const freeRes = processWorkbookSheets(parsedSheets, DEFAULT_VAULT_TEMPLATES, { isPro: false, maxFreeRows: 15 });
+  assert.equal(freeRes.totalQuestions, 18);
+  assert.equal(freeRes.filledCount, 15);
+  assert.equal(freeRes.lockedCount, 3);
+
+  const proRes = processWorkbookSheets(parsedSheets, DEFAULT_VAULT_TEMPLATES, { isPro: true, maxFreeRows: 15 });
+  assert.equal(proRes.filledCount, 18);
+  assert.equal(proRes.lockedCount, 0);
+
+  // Write Pro sheets back to .xlsx binary and verify re-read retains both sheets & Source Citation column
+  const outWb = XLSX.utils.book_new();
+  for (const s of proRes.sheets) {
+    XLSX.utils.book_append_sheet(outWb, XLSX.utils.aoa_to_sheet(s.rows), s.name);
+  }
+  const outBuf = XLSX.write(outWb, { type: 'buffer', bookType: 'xlsx' });
+  const finalWb = XLSX.read(outBuf, { type: 'buffer' });
+  assert.deepEqual(finalWb.SheetNames, ['Security', 'Compliance']);
+  const compRows = XLSX.utils.sheet_to_json(finalWb.Sheets.Compliance, { header: 1, defval: '' });
+  assert.ok(compRows[0].includes('TrustFill Answer'));
+  assert.ok(compRows[0].includes('Source Citation'));
+  assert.ok(String(compRows[8][2]).length > 10);
+});
+
+test('synthesizeGroundedAnswer supports OpenAI, Gemini, and strict anti-hallucination [NEEDS REVIEW]', async () => {
+  const noKey = await synthesizeGroundedAnswer({ question: 'TLS?', topMatches: [] });
+  assert.equal(noKey.ok, false);
+
+  const noEvidence = await synthesizeGroundedAnswer({
+    question: 'Do you support quantum key distribution?',
+    topMatches: [],
+    apiKey: 'sk-test'
+  });
+  assert.equal(noEvidence.ok, true);
+  assert.equal(noEvidence.needsReview, true);
+  assert.match(noEvidence.answer, /\[NEEDS REVIEW\]/);
+
+  const openaiRes = await synthesizeGroundedAnswer({
+    question: 'Do you enforce TLS 1.3?',
+    topMatches: [{ id: 'enc', title: 'Encryption in Transit', answer: 'TLS 1.2+ enforced everywhere.', evidenceHint: 'ACME.xlsx · Row 2' }],
+    provider: 'openai',
+    apiKey: 'sk-test',
+    fetchImpl: async (url, init) => {
+      assert.match(url, /chat\/completions$/);
+      const body = JSON.parse(init.body);
+      assert.match(body.messages[1].content, /TLS 1\.2\+ enforced/);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ choices: [{ message: { content: 'Yes, TLS 1.2+ is enforced across all external endpoints.' } }] })
+      };
+    }
+  });
+  assert.equal(openaiRes.ok, true);
+  assert.equal(openaiRes.needsReview, false);
+  assert.match(openaiRes.citation, /ACME\.xlsx · Row 2/);
+
+  const geminiRes = await synthesizeGroundedAnswer({
+    question: 'Are you FedRAMP High authorized?',
+    topMatches: [{ id: 'soc', title: 'SOC 2', answer: 'SOC 2 Type II audited.', evidenceHint: 'Default · soc2' }],
+    provider: 'gemini',
+    apiKey: 'AIza-test',
+    fetchImpl: async (url) => {
+      assert.match(url, /generateContent\?key=AIza-test/);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: '[NEEDS REVIEW] Not covered in approved vault.' }] } }] })
+      };
+    }
+  });
+  assert.equal(geminiRes.ok, true);
+  assert.equal(geminiRes.needsReview, true);
 });

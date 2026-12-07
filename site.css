@@ -253,3 +253,33 @@ th { color: var(--muted); font-weight: 600; }
   gap: 8px;
   margin-bottom: 16px;
 }
+.byok-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.byok-box summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-2);
+}
+.byok-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr 1.2fr auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+.byok-grid select, .byok-grid input {
+  background: #070e1b;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+@media (max-width: 880px) {
+  .byok-grid { grid-template-columns: 1fr; }
+}
