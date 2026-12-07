@@ -267,3 +267,29 @@ test('synthesizeGroundedAnswer supports OpenAI, Gemini, and strict anti-hallucin
   assert.equal(geminiRes.ok, true);
   assert.equal(geminiRes.needsReview, true);
 });
+
+test('processWorkbookSheets picks Security/Compliance Question column ahead of Control ID column', () => {
+  const sheets = [
+    {
+      name: 'Access & Encryption',
+      rows: [
+        ['Control ID', 'Security Question', 'Priority'],
+        ['SIG-1.1', 'Is customer data encrypted in transit using TLS 1.2 or higher?', 'High'],
+        ['SIG-1.2', 'How are production databases and automated backups encrypted at rest?', 'High']
+      ]
+    },
+    {
+      name: 'Governance & Privacy',
+      rows: [
+        ['Control ID', 'Compliance Question', 'Priority'],
+        ['SIG-2.1', 'Do you hold a SOC 2 Type II report or ISO 27001 certification?', 'Critical']
+      ]
+    }
+  ];
+  const res = processWorkbookSheets(sheets, DEFAULT_VAULT_TEMPLATES, { isPro: false, maxFreeRows: 15 });
+  assert.equal(res.totalQuestions, 3);
+  assert.equal(res.matchedCount, 3);
+  assert.equal(res.filledCount, 3);
+  assert.match(res.results[0].question, /^Is customer data encrypted/);
+  assert.match(res.results[2].question, /^Do you hold a SOC 2 Type II/);
+});

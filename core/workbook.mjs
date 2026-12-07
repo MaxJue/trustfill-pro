@@ -1,14 +1,26 @@
 import { matchQuestion, tokenize } from './matcher.mjs';
 
-const QUESTION_HEADER_PATTERNS = [/question/, /prompt/, /control/, /requirement/, /inquiry/, /item/, /description/];
+const QUESTION_HEADER_PATTERNS = [/question/, /prompt/, /requirement/, /inquiry/, /description/, /item/, /control/];
 const ANSWER_HEADER_PATTERNS = [/^answer/, /response/, /vendor.*reply/, /reply/, /comment/, /details/];
 const CONF_HEADER_PATTERNS = [/confidence/, /match.*score/];
 const CITE_HEADER_PATTERNS = [/citation/, /source/, /evidence/];
+const ID_LIKE_HEADER_RX = /(?:^|[\s_-])(id|code|#|no\.?|num|number)(?:$|[\s_-])/;
 
-function detectHeaderColumn(headers, patterns, fallback = -1) {
-  for (let i = 0; i < headers.length; i += 1) {
-    const h = String(headers[i] || '').trim().toLowerCase();
-    if (h && patterns.some((rx) => rx.test(h))) return i;
+function detectHeaderColumn(headers, patterns, fallback = -1, { preferNonId = false } = {}) {
+  const normalized = headers.map((h) => String(h || '').trim().toLowerCase());
+  if (preferNonId) {
+    for (const rx of patterns) {
+      for (let i = 0; i < normalized.length; i += 1) {
+        const h = normalized[i];
+        if (h && rx.test(h) && !ID_LIKE_HEADER_RX.test(h)) return i;
+      }
+    }
+  }
+  for (const rx of patterns) {
+    for (let i = 0; i < normalized.length; i += 1) {
+      const h = normalized[i];
+      if (h && rx.test(h)) return i;
+    }
   }
   return fallback;
 }
@@ -38,7 +50,7 @@ export function extractVaultFromRows(rows = [], sourceLabel = 'Past Questionnair
   if (headerIdx === -1 || headerIdx >= rows.length - 1) return [];
 
   const headers = rows[headerIdx].map((c) => String(c ?? '').trim());
-  const qCol = detectHeaderColumn(headers, QUESTION_HEADER_PATTERNS, 0);
+  const qCol = detectHeaderColumn(headers, QUESTION_HEADER_PATTERNS, 0, { preferNonId: true });
   let aCol = detectHeaderColumn(headers, ANSWER_HEADER_PATTERNS, -1);
   if (aCol === -1) {
     aCol = qCol + 1 < headers.length ? qCol + 1 : -1;
@@ -128,7 +140,7 @@ export function processWorkbookSheets(sheetList = [], vaultEntries = [], options
 
     const outRows = rawRows.map((r) => (Array.isArray(r) ? r.map((c) => (c == null ? '' : String(c))) : []));
     const headers = outRows[headerIdx];
-    const qCol = detectHeaderColumn(headers, QUESTION_HEADER_PATTERNS, 0);
+    const qCol = detectHeaderColumn(headers, QUESTION_HEADER_PATTERNS, 0, { preferNonId: true });
 
     let aCol = detectHeaderColumn(headers, ANSWER_HEADER_PATTERNS, -1);
     if (aCol === -1) {
