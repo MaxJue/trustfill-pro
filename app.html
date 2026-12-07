@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustFill Pro Web App — Zero-Install Local SOC 2 &amp; Security Questionnaire Auto-Filler</title>
+  <meta name="description" content="Upload or paste any SOC 2, ISO 27001, or vendor security CSV/TSV questionnaire. 100% browser-local matching, inline editing, custom vault, and instant CSV download." />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="./" class="logo">
+        <img src="extension/icons/icon48.png" alt="TrustFill Pro icon" width="28" height="28" />
+        <span>TrustFill <strong>Pro</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="./">Overview</a>
+        <a href="app.html" style="color:var(--text);">Web App</a>
+        <a href="./#pricing">Pricing</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section" style="padding-top:32px;">
+    <div class="container">
+      <div class="app-banner">
+        <div>
+          <span class="eyebrow">100% Browser-Local · Zero Server Uploads · No Extension Required</span>
+          <h1 style="font-size:clamp(24px,3vw,34px); margin-bottom:8px;">TrustFill Web Auto-Filler Workspace</h1>
+          <p class="lead" style="margin-bottom:0; font-size:15px;">
+            Drop a <code>.csv</code> / <code>.tsv</code> file or paste rows directly from Excel / Google Sheets.
+            Free tier auto-fills <strong>15 answers/run</strong>; activate a Creem key for unlimited rows &amp; full exports.
+          </p>
+        </div>
+        <div class="plan-pill-box">
+          <div id="planStatusBadge" class="tag locked">Free Tier · 15 answers / run</div>
+          <div class="cta-row" style="margin:10px 0 0;">
+            <a id="appProBtn" href="https://www.creem.io/product/prod_7LNu9t7v6xAPkJ96n0Gdbi" target="_blank" rel="noopener noreferrer" class="btn primary">Upgrade Pro ($29/mo)</a>
+            <a id="appTeamBtn" href="https://www.creem.io/product/prod_6Q3kTxxTlKDF25pcnFFE8A" target="_blank" rel="noopener noreferrer" class="btn secondary">Team ($79/mo)</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="license-bar">
+        <input id="licenseKeyInput" type="text" placeholder="Paste your Creem License Key (e.g. CREEM-XXXX-XXXX) to unlock unlimited fills..." />
+        <button id="activateLicenseBtn" class="btn primary" type="button">Activate License</button>
+        <button id="clearLicenseBtn" class="btn secondary" type="button" style="display:none;">Deactivate</button>
+        <span id="licenseMsg" class="micro-note" style="margin:0; text-align:left;"></span>
+      </div>
+
+      <div class="app-tabs">
+        <button class="app-tab active" data-panel="filler" type="button">1. Batch CSV / Sheets Auto-Fill</button>
+        <button class="app-tab" data-panel="vault" type="button">2. Compliance Vault (<span id="vaultCount">20</span>)</button>
+      </div>
+
+      <section id="panel-filler" class="app-panel active">
+        <div class="demo-box">
+          <div id="dropzone" class="dropzone" tabindex="0">
+            <strong>Drop a .csv or .tsv questionnaire here</strong> or
+            <label class="file-pick">
+              choose file
+              <input id="fileInput" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden />
+            </label>
+            <span class="micro-note" style="margin:0;">Supports RFC-4180 CSV and direct Excel / Google Sheets tab-delimited paste.</span>
+          </div>
+
+          <div class="demo-controls">
+            <div class="demo-actions">
+              <button id="loadSampleBtn" class="btn secondary" type="button">Load 18-Row Sample</button>
+              <button id="autoFillBtn" class="btn primary" type="button">Auto-Fill Questionnaire</button>
+            </div>
+            <div class="demo-actions">
+              <button id="copyCsvBtn" class="btn secondary" type="button">Copy Output CSV</button>
+              <button id="downloadCsvBtn" class="btn primary" type="button">Download Result CSV</button>
+            </div>
+          </div>
+
+          <textarea id="csvInput" rows="8" aria-label="Paste CSV or Excel/Google Sheets rows"></textarea>
+          <div id="fillStats" class="stats-bar">Ready — paste a questionnaire or drop a CSV/TSV file above, then click Auto-Fill.</div>
+
+          <div class="table-wrap">
+            <table id="resultTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Question</th>
+                  <th>Status</th>
+                  <th>Auto-Filled Answer (Editable)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-vault" class="app-panel">
+        <div class="demo-box">
+          <div class="demo-controls">
+            <div>
+              <h2 style="margin:0 0 4px; font-size:20px;">Custom Compliance Vault</h2>
+              <p class="micro-note" style="margin:0; text-align:left;">Saved in browser <code>localStorage</code> only. Edit entries to match your SOC 2 / ISO 27001 / GDPR posture.</p>
+            </div>
+            <div class="demo-actions">
+              <button id="exportVaultBtn" class="btn secondary" type="button">Export JSON</button>
+              <label class="btn secondary" style="cursor:pointer;">
+                Import JSON
+                <input id="importVaultInput" type="file" accept=".json,application/json" hidden />
+              </label>
+              <button id="resetVaultBtn" class="btn secondary" type="button">Reset Defaults</button>
+            </div>
+          </div>
+
+          <div class="vault-add-grid">
+            <input id="vCategory" type="text" placeholder="Category (e.g. Encryption)" />
+            <input id="vTitle" type="text" placeholder="Question / Control Title" />
+            <input id="vKeywords" type="text" placeholder="Keywords comma-separated (e.g. tls, https, transit)" />
+            <input id="vAnswer" type="text" placeholder="Approved Standard Answer" />
+            <button id="addVaultBtn" class="btn primary" type="button">Add Entry</button>
+          </div>
+
+          <div class="table-wrap">
+            <table id="vaultTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Control / Keywords</th>
+                  <th>Approved Answer</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© 2026 TrustFill Pro · 100% Client-Side Processing</p>
+      <div class="footer-links">
+        <a href="./">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="refund.html">Refund Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -215,6 +215,25 @@ export function matchQuestion(question, vaultEntries = [], options = {}) {
 }
 
 /**
+ * Convert tab-separated values (pasted from Excel/Google Sheets) to RFC-4180 CSV.
+ * Leaves standard CSV text untouched.
+ */
+export function normalizeTabularInput(rawText) {
+  const text = String(rawText || '').replace(/^\uFEFF/, '');
+  const lines = text.split(/\r?\n/);
+  const firstNonEmpty = lines.find((l) => l.trim() !== '') || '';
+  if (!firstNonEmpty.includes('\t')) {
+    return text;
+  }
+  const rows = [];
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    rows.push(line.split('\t').map((cell) => cell.trim()));
+  }
+  return stringifyCsv(rows);
+}
+
+/**
  * RFC-4180 compliant CSV parser handling quoted fields, escaped quotes, and newlines inside quotes.
  */
 export function parseCsv(text) {
@@ -297,7 +316,7 @@ export function processCsvQuestionnaire(csvText, vaultEntries = [], options = {}
   const maxFreeRows = options.maxFreeRows ?? 15;
   const minScore = options.minScore ?? 0.24;
 
-  const parsed = parseCsv(csvText);
+  const parsed = parseCsv(normalizeTabularInput(csvText));
   if (parsed.length === 0) {
     return {
       headers: [],

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { DEFAULT_VAULT_TEMPLATES } from '../core/vault-templates.mjs';
-import { matchQuestion, parseCsv, processCsvQuestionnaire } from '../core/matcher.mjs';
+import { matchQuestion, normalizeTabularInput, parseCsv, processCsvQuestionnaire } from '../core/matcher.mjs';
 import { validateCreemLicense } from '../core/license.mjs';
 
 test('matches 8 paraphrased enterprise security & compliance questions accurately', () => {
@@ -107,4 +107,23 @@ test('validateCreemLicense verifies active, invalid, empty, and offline response
   });
   assert.equal(offlineRes.valid, false);
   assert.equal(offlineRes.status, 'network_error');
+});
+
+test('normalizeTabularInput converts Excel/Sheets pasted TSV into RFC-4180 CSV transparently', () => {
+  const tsv = [
+    'ID\tQuestion\tCategory',
+    '1\tIs customer data encrypted in transit, including TLS 1.2+?\tEncryption',
+    '2\tHow are databases encrypted at rest?\tEncryption'
+  ].join('\n');
+
+  const csv = normalizeTabularInput(tsv);
+  const parsed = parseCsv(csv);
+  assert.equal(parsed.length, 3);
+  assert.equal(parsed[1][1], 'Is customer data encrypted in transit, including TLS 1.2+?');
+
+  const processed = processCsvQuestionnaire(tsv, DEFAULT_VAULT_TEMPLATES, { isPro: false, maxFreeRows: 15 });
+  assert.equal(processed.totalQuestions, 2);
+  assert.equal(processed.matchedCount, 2);
+  assert.equal(processed.filledCount, 2);
+  assert.equal(processed.lockedCount, 0);
 });
