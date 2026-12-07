@@ -210,7 +210,7 @@ test('processWorkbookSheets round-trips multi-sheet .xlsx via local SheetJS with
   }
   const outBuf = XLSX.write(outWb, { type: 'buffer', bookType: 'xlsx' });
   const finalWb = XLSX.read(outBuf, { type: 'buffer' });
-  assert.deepEqual(finalWb.SheetNames, ['Security', 'Compliance']);
+  assert.deepEqual([...finalWb.SheetNames], ['Security', 'Compliance']);
   const compRows = XLSX.utils.sheet_to_json(finalWb.Sheets.Compliance, { header: 1, defval: '' });
   assert.ok(compRows[0].includes('TrustFill Answer'));
   assert.ok(compRows[0].includes('Source Citation'));
