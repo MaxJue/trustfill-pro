@@ -19,11 +19,11 @@ TrustFill Pro keeps your standard compliance answers (encryption, access control
 • 20 built-in SOC 2 / ISO 27001 / GDPR answer templates to edit.
 • Free: up to 15 auto-filled answers per run. Pro (\$29/mo) and Team (\$79/mo, 5 seats) unlock unlimited fills and CSV export via a Creem license key.
 
-Website & privacy: https://trustfill.top/  ·  Support: https://github.com/MaxJue/trustfill-pro/issues
+Website & privacy: https://trustfill.top/  ·  Support: pengzhangyuyan@gmail.com / https://github.com/MaxJue/trustfill-pro/issues
 
 **Privacy policy URL**: https://trustfill.top/privacy.html
 **Homepage URL**: https://trustfill.top/
-**Support URL**: https://github.com/MaxJue/trustfill-pro/issues
+**Support email**: pengzhangyuyan@gmail.com  ·  **Support URL**: https://github.com/MaxJue/trustfill-pro/issues
 
 **Permission justifications**
 - activeTab: read question labels on the current page only after the user clicks the extension.

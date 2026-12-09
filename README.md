@@ -32,4 +32,4 @@ node --test test/core.test.mjs
 
 ## Support & Issues
 
-Questions, bug reports, or refund inquiries: [GitHub Issues](https://github.com/MaxJue/trustfill-pro/issues).
+Questions, bug reports, or refund inquiries: email `pengzhangyuyan@gmail.com` or open a ticket on [GitHub Issues](https://github.com/MaxJue/trustfill-pro/issues).
